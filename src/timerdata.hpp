@@ -100,9 +100,9 @@ public:
       
       if(count[thread]==0){ //set workUnitLabel the first time, the
                             //rest of the time adding it has no
-                            //impact. This has a data race
-                            //vs. threads, so if many set it the end
-                            //value is undefined (the last one)
+                            //impact. Several threads may get here
+                            //at once, the last one wins
+#pragma omp critical(phiprof_workunitlabel)
          workUnitLabel = addWorkUnitLabel;
       }
       workUnits[thread] += addWorkUnits;
@@ -257,7 +257,8 @@ private:
    std::vector<double> time; // total time accumulated per thread
    std::vector<double> startTime; //Starting time of previous start() call per thread
    std::vector<double> workUnits;        // how many units of work have we done. If -1 it is not counted, or printed
-   std::vector<bool> active;
+   // char, not bool: vector<bool> packs the per-thread flags into shared words, so threads writing their own flag race
+   std::vector<char> active;
 };
 
 
